@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ram Robotics at Colorado State University</title>
+<meta name="description" content="Ram Robotics is a student robotics club at Colorado State University. Meeting times, the team, our NASA Lunabotics 2027 robot and past projects.">
+<meta name="theme-color" content="#06200F">
+<meta property="og:title" content="Ram Robotics at Colorado State University">
+<meta property="og:description" content="Student robotics club at CSU. This year we're building a lunar construction robot for NASA's Lunabotics Challenge.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ramroboticscolostate.github.io/">
+<meta property="og:image" content="https://ramroboticscolostate.github.io/alpha-drum-side.jpg">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout idea: the college flyer template as a dark web page. The flyer's green and
+     gold strip is a fixed rail on the left. The page is deep green with white type,
+     gold accents, colour chips, plus-sign grids and dotted gold rules. */
+  --bg: #06200F;
+  --raise: #0D3219;
+  --floor: #04170A;
+  --text: #F5F7F2;
+  --muted: #A9B9AD;
+  --gold: #F6BA06;
+  --teal: #0690AE;
+  --teal-hi: #2FB8D8;
+  --lime: #C6DE1E;
+  --orange: #F06612;
+  --khaki: #C6C654;
+  --line: rgba(255, 255, 255, 0.2);
+  --font: "Poppins", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --rail: 0px;
+  --plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 9v14M9 16h14' stroke='%232FB8D8' stroke-width='2'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+.view { scroll-margin-top: 260px; }
+#meetings { scroll-margin-top: 90px; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 17px; line-height: 1.6; }
+img { max-width: 100%; height: auto; display: block; }
+h1, h2, h3 { margin: 0; line-height: 1.1; text-wrap: balance; }
+h1 { font-size: clamp(2.9rem, 7vw, 5.2rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1; }
+h2 { font-size: clamp(1.6rem, 2.9vw, 2.2rem); font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: var(--gold); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+a:hover { color: var(--lime); }
+:focus-visible { outline: 3px solid var(--teal-hi); outline-offset: 3px; }
+
+/* The flyer strip. On wide screens it stays fixed down the left edge. */
+.rail { display: none; }
+.banner { height: 64px; background: #0C421E url("banner.jpg") center / cover no-repeat; }
+@media (min-width: 900px) {
+  :root { --rail: 14.31vh; }
+  .rail { display: block; position: fixed; left: 0; top: 0; z-index: 6; height: 100vh; width: var(--rail); max-width: none; }
+  .banner { display: none; }
+}
+.page { margin-left: var(--rail); }
+.wrap { max-width: 1120px; margin-inline: auto; padding-inline: clamp(20px, 4.5vw, 60px); }
+
+.block { padding-block: clamp(34px, 5vw, 60px); }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.stack-lg { display: flex; flex-direction: column; gap: 30px; }
+.prose { max-width: 62ch; }
+.sub { font-weight: 300; font-size: clamp(1.35rem, 2.6vw, 2rem); line-height: 1.3; max-width: 30em; }
+.kicker { font-weight: 600; color: var(--gold); }
+.small { font-size: 0.9rem; color: var(--muted); }
+.skip { position: absolute; left: 12px; top: -60px; background: var(--gold); color: var(--bg); padding: 10px 16px; z-index: 20; }
+.skip:focus { top: 12px; }
+
+.btn { display: inline-block; padding: 14px 24px; background: var(--gold); color: var(--bg); font-weight: 600; font-size: 1rem; line-height: 1.2; text-decoration: none; }
+.btn:hover { background: var(--lime); color: var(--bg); }
+.text-link { font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
+
+/* Colour chips from the flyer */
+.c-gold { background: var(--gold); color: var(--bg); }
+.c-teal { background: var(--teal); color: #fff; }
+.c-lime { background: var(--lime); color: var(--bg); }
+.c-orange { background: var(--orange); color: var(--bg); }
+.c-khaki { background: var(--khaki); color: var(--bg); }
+.chip { display: inline-block; width: 22px; height: 22px; flex: none; }
+.chips { display: flex; flex-direction: column; width: 18px; }
+.chips span { height: 18px; }
+
+/* Header and tabs */
+.top { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+.top-row { position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 28px; border-bottom: 2px dotted var(--gold); }
+.top-row::after { content: ""; position: absolute; left: clamp(20px, 4.5vw, 60px); bottom: -7px; width: 12px; height: 12px; border-radius: 50%; background: var(--teal-hi); }
+.brand { display: flex; align-items: center; gap: 12px; padding-block: 10px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.2rem; letter-spacing: -0.01em; }
+.brand:hover { color: var(--text); }
+.brand img { width: 52px; height: 52px; }
+.top nav { min-width: 0; max-width: 100%; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; }
+.tabs a { display: block; padding: 22px 14px; white-space: nowrap; color: var(--text); text-decoration: none; font-weight: 500; font-size: 0.98rem; }
+.tabs a:hover { color: var(--gold); }
+.tabs a:focus-visible { outline-offset: -4px; }
+.tabs a[aria-current="page"] { font-weight: 700; box-shadow: inset 0 -7px 0 var(--gold); }
+
+/* Photos with the flyer's plus-sign grid and cut-corner shapes */
+.pic { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.pic-frame { position: relative; }
+.pic-frame::before { content: ""; position: absolute; top: -32px; right: -32px; width: 192px; height: 160px; background-image: var(--plus); }
+.pic-frame img { position: relative; z-index: 1; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.pic figcaption { font-size: 0.9rem; color: var(--muted); }
+.octo { position: absolute; right: -32px; bottom: -32px; width: 150px; height: 150px; }
+
+/* Home */
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 80px); align-items: center; padding-block: clamp(40px, 6vw, 76px) clamp(48px, 6vw, 80px); }
+.hero-text { display: flex; flex-direction: column; gap: 20px; }
+.hero-text .actions { margin-top: 8px; }
+
+/* Three columns split by dotted gold lines: meeting times and officers */
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.col { display: flex; flex-direction: column; gap: 6px; padding: 4px 24px 4px 28px; border-left: 2px dotted var(--gold); }
+.col:first-child { padding-left: 0; border-left: 0; }
+.col-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; }
+.col-head .chip { align-self: flex-start; margin-top: 0.2em; }
+.slot h3 { font-size: 1.5rem; }
+.big { font-weight: 300; font-size: clamp(1.5rem, 2.3vw, 1.9rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.where { color: var(--muted); }
+.where strong { display: block; font-weight: 600; color: var(--text); }
+.officer .col-head { flex-wrap: nowrap; align-items: flex-start; }
+.officer h3 { font-size: 1.15rem; line-height: 1.3; }
+.officer .big { padding-left: 34px; }
+.tag { display: inline-block; padding: 2px 10px; background: var(--gold); color: var(--bg); font-size: 0.78rem; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+
+.two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 72px); align-items: start; }
+.steps { display: flex; flex-direction: column; gap: 24px; }
+.steps li { display: flex; flex-direction: column; gap: 4px; }
+.steps p { max-width: 56ch; }
+.panel { position: relative; background: var(--raise); padding: 28px 28px 28px 50px; display: flex; flex-direction: column; gap: 14px; }
+.panel .chips { position: absolute; left: 0; top: 28px; }
+.panel h2 { font-size: 1.4rem; }
+.panel li + li { border-top: 2px dotted var(--line); }
+.panel li a { display: block; padding: 11px 0; font-weight: 600; text-decoration: none; }
+.panel li a:hover { text-decoration: underline; }
+.panel li span { display: block; font-weight: 400; font-size: 0.9rem; color: var(--muted); overflow-wrap: anywhere; }
+.panel .addr { font-weight: 600; font-size: 0.95rem; }
+
+.media { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.cad-box { background: #fff; padding: 20px; }
+.cad-box img { width: 100%; }
+
+/* Inner page heads */
+.head { display: flex; flex-direction: column; gap: 18px; padding-block: clamp(40px, 6vw, 72px) clamp(14px, 2vw, 24px); }
+
+/* Rows with a square on the left, like the flyer's list layout */
+.rows { display: grid; gap: 28px 40px; }
+.rows-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: start; }
+.tile { display: grid; place-items: center; width: 132px; height: 132px; font-weight: 700; font-size: 1.15rem; line-height: 1.2; text-align: center; padding: 8px; }
+img.tile { object-fit: cover; padding: 0; }
+.row .led { margin-top: 6px; font-weight: 600; color: var(--gold); }
+.history { display: flex; flex-direction: column; }
+.history .row { gap: 28px; padding-block: 28px; border-top: 2px dotted var(--gold); }
+.history .row:first-child { border-top: 0; padding-top: 0; }
+.history .what { display: flex; flex-direction: column; gap: 10px; }
+.history .what p { max-width: 60ch; }
+
+/* Lunabotics */
+.bullets { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.bullets li { position: relative; padding-left: 26px; }
+.bullets li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 12px; height: 12px; background: var(--gold); }
+.bullets strong { font-weight: 600; }
+.gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.gallery figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.shot { display: block; cursor: zoom-in; }
+.shot img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.gallery-cad .shot { background: #fff; }
+.gallery-cad .shot img { object-fit: contain; padding: 14px; }
+.gallery figcaption { font-size: 0.92rem; color: var(--muted); }
+.timeline { display: flex; flex-direction: column; max-width: 780px; }
+.timeline li { position: relative; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 2px 20px; padding: 13px 0 13px 32px; border-bottom: 2px dotted var(--line); }
+.timeline li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 14px; height: 14px; border: 2px solid var(--text); }
+.timeline time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.timeline .done { color: var(--muted); }
+.timeline .done::before { background: var(--muted); border-color: var(--muted); }
+.timeline .next::before { background: var(--gold); border-color: var(--gold); }
+.timeline .next span { font-weight: 600; }
+.timeline .tag { margin-left: 10px; }
+
+/* Call to action at the bottom of every tab, as on the flyers */
+.cta { margin-top: clamp(20px, 3vw, 36px); }
+.cta-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px 32px; align-items: center; padding-block: 40px; border-top: 2px dotted var(--gold); }
+.cta .qr { width: 132px; height: 132px; }
+.cta-text { display: flex; flex-direction: column; gap: 10px; }
+.cta-text .actions { margin-top: 8px; }
+
+.foot { background: var(--floor); padding-block: 32px; font-size: 0.95rem; color: var(--muted); }
+.foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; }
+.foot-id { display: flex; align-items: center; gap: 14px; max-width: 520px; }
+.foot-id img { width: 56px; height: 56px; flex: none; }
+.foot-id strong { color: var(--text); }
+.foot-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.foot-links a { overflow-wrap: anywhere; }
+.foot-college { width: 240px; }
+
+/* Photo viewer */
+dialog#lightbox { border: 0; padding: 0; background: transparent; max-width: min(1200px, 94vw); max-height: 94vh; color: #fff; }
+dialog#lightbox::backdrop { background: rgba(2, 12, 6, 0.94); }
+.lb-inner { display: flex; flex-direction: column; gap: 12px; }
+.lb-inner img { max-width: 100%; max-height: 78vh; width: auto; margin-inline: auto; background: #fff; }
+.lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.lb-bar button { font: inherit; font-weight: 600; padding: 10px 22px; border: 0; cursor: pointer; background: var(--gold); color: var(--bg); }
+.lb-bar button:focus-visible { outline: 3px solid #fff; }
+
+@media (min-width: 900px) {
+  .foot-college { display: none; }   /* the rail already shows the college logo */
+}
+@media (max-width: 899px) {
+  .hero, .two, .media { grid-template-columns: minmax(0, 1fr); }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .col, .col:first-child { padding: 20px 0; border-left: 0; border-top: 2px dotted var(--gold); }
+  .col:first-child { border-top: 0; padding-top: 0; }
+  .rows-2 { grid-template-columns: minmax(0, 1fr); }
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .top nav { flex: 1 1 100%; }
+  .tabs { margin-inline: calc(clamp(20px, 4.5vw, 60px) * -1); padding-inline: 10px; gap: 0; }
+  .tabs a { padding: 12px 10px 14px; }
+  .brand { padding-block: 10px 2px; }
+  .pic-frame { margin-right: 18px; }
+  .pic-frame::before { top: -18px; right: -18px; width: 128px; height: 128px; }
+  .octo { right: -18px; bottom: -18px; width: 104px; height: 104px; }
+}
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .tabs a { font-size: 0.84rem; padding-inline: 7px; }
+  .tabs .wide { display: none; }
+  .gallery { grid-template-columns: minmax(0, 1fr); }
+  .timeline li { grid-template-columns: minmax(0, 1fr); }
+  .tile { width: 96px; height: 96px; font-size: 0.95rem; }
+  .history .row { gap: 18px; }
+  .cta-row { grid-template-columns: minmax(0, 1fr); }
+  .cta .qr { width: 112px; height: 112px; }
+  .panel { padding: 24px 22px 24px 42px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<img class="rail" src="rail.jpg" alt="" width="451" height="3151">
+
+<div class="page">
+<div class="banner" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#home">
+      <img src="logo.png" alt="" width="52" height="52">
+      <span>Ram Robotics</span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="tabs">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#team">Team</a></li>
+        <li><a href="#lunabotics">Lunabotics<span class="wide"> 2027</span></a></li>
+        <li><a href="#past-projects">Past projects</a></li>
+        <li><a href="#sponsor">Sponsor<span class="wide"> us</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ======================================================================
+     HOME
+     ====================================================================== -->
+<section class="view" id="home" data-title="Ram Robotics at Colorado State University">
+
+  <div class="wrap hero">
+    <div class="hero-text">
+      <p class="kicker">A student robotics club at Colorado State University</p>
+      <h1>Ram Robotics</h1>
+      <p class="sub">We design, build and program robots. This year we're building a lunar construction robot for NASA's Lunabotics Challenge.</p>
+      <div class="actions">
+        <!-- Teams buttons: set TEAMS_LINK near the bottom of this file and every one of these updates. -->
+        <a class="btn" data-teams href="mailto:ramrobotics.colostate@gmail.com?subject=Teams%20chat%20invite">Email us for the Teams invite</a>
+        <a class="text-link" href="#lunabotics">See this year's robot</a>
+      </div>
+    </div>
+    <figure class="pic">
+      <div class="pic-frame">
+        <svg class="octo" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><polygon points="30,4 86,4 116,34 116,90 60,90 30,60" fill="#F6BA06"/><polygon points="4,30 60,30 90,60 90,116 34,116 4,86" fill="none" stroke="#F5F7F2" stroke-width="1.5"/></svg>
+        <img src="alpha-drum-side.jpg" width="1400" height="1050" alt="Alpha, the Ram Robotics prototype: an aluminum frame on four 3D-printed wheels, with a drum on an arm at the front.">
+      </div>
+      <figcaption>Alpha, our Lunabotics prototype.</figcaption>
+    </figure>
+  </div>
+
+  <!-- ===== MEETING TIMES: edit the days, times and places here =====
+       data-day: 0 = Sunday ... 6 = Saturday. data-start / data-end use 24-hour time.
+       The "Next up" label is worked out from these values every time someone opens
+       the page. Nobody has to update it. -->
+  <section class="block" id="meetings" aria-labelledby="meetings-h">
+    <div class="wrap stack-lg">
+      <div class="stack">
+        <h2 id="meetings-h">When we meet</h2>
+        <p>We meet three times a week. Come to any session.</p>
+      </div>
+      <ul class="cols">
+        <li class="col slot" data-day="1" data-start="17:00" data-end="19:00">
+          <div class="col-head"><span class="chip c-gold" aria-hidden="true"></span><h3>Monday</h3></div>
+          <p class="big">5:00&ndash;7:00 pm</p>
+          <p class="where"><strong>ERC</strong>Engineering Research Center</p>
+        </li>
+        <li class="col slot" data-day="3" data-start="17:00" data-end="19:00">
+          <div class="col-head"><span class="chip c-teal" aria-hidden="true"></span><h3>Wednesday</h3></div>
+          <p class="big">5:00&ndash;7:00 pm</p>
+          <p class="where"><strong>Engineering B101</strong>Engineering Building, room B101</p>
+        </li>
+        <li class="col slot" data-day="6" data-start="10:30" data-end="13:30">
+          <div class="col-head"><span class="chip c-lime" aria-hidden="true"></span><h3>Saturday</h3></div>
+          <p class="big">10:30 am&ndash;1:30 pm</p>
+          <p class="where"><strong>ERC</strong>Engineering Research Center</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap two">
+      <div class="stack-lg">
+        <h2>How to join</h2>
+        <ul class="steps">
+          <li>
+            <h3>Join the Teams chat</h3>
+            <p>Our team chat is on Microsoft Teams. <a data-teams href="mailto:ramrobotics.colostate@gmail.com?subject=Teams%20chat%20invite">Email us for the Teams invite</a>.</p>
+          </li>
+          <li>
+            <h3>Come to a meeting</h3>
+            <p>Pick any session above and show up. Check the chat before your first visit, since the schedule can change around breaks and finals.</p>
+          </li>
+          <li>
+            <h3>Ask us anything</h3>
+            <p>Email <a href="mailto:ramrobotics.colostate@gmail.com">ramrobotics.colostate@gmail.com</a> or message us on <a href="https://www.instagram.com/ramroboticsclub/">Instagram</a>.</p>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="panel" aria-labelledby="members-h">
+        <div class="chips" aria-hidden="true"><span class="c-gold"></span><span class="c-teal"></span><span class="c-lime"></span><span class="c-orange"></span><span class="c-khaki"></span></div>
+        <h2 id="members-h">Links for members</h2>
+        <ul>
+          <li><a data-teams data-teams-label="Teams chat" href="mailto:ramrobotics.colostate@gmail.com?subject=Teams%20chat%20invite">Teams chat <span>Email us for the invite</span></a></li>
+          <li><a href="https://www.instagram.com/ramroboticsclub/">Instagram <span>@ramroboticsclub</span></a></li>
+          <li><a href="mailto:ramrobotics.colostate@gmail.com">Email <span>ramrobotics.colostate@gmail.com</span></a></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap media">
+      <div class="cad-box">
+        <img src="cad-hopper-dump.png" width="757" height="614" loading="lazy" alt="CAD model of the robot with a bucket wheel at the front and the hopper tipped up.">
+      </div>
+      <div class="stack">
+        <h2>This year we're building for the Moon</h2>
+        <p class="prose">NASA's Lunabotics Challenge asks college teams to design and build a prototype construction robot for the lunar surface. We have a working prototype, Alpha, and a new design taking shape in CAD.</p>
+        <p><a class="btn" href="#lunabotics">See the robot and the CAD</a></p>
+      </div>
+    </div>
+  </section>
+
+</section>
+
+<!-- ======================================================================
+     TEAM
+     ====================================================================== -->
+<section class="view" id="team" data-title="Team | Ram Robotics">
+
+  <div class="wrap head">
+    <h1>Team</h1>
+    <p class="sub">Three officers run the club. Four subteam leads run the build.</p>
+  </div>
+
+  <!-- ===== SUBTEAMS: edit descriptions and leads here ===== -->
+  <section class="block">
+    <div class="wrap stack-lg">
+      <div class="stack">
+        <h2>Subteam leads</h2>
+        <p class="prose">The build is split across four subteams. Come to a meeting and tell a lead what you're interested in.</p>
+      </div>
+      <ul class="rows rows-2">
+        <li class="row">
+          <img class="tile" src="subteam-excavation.jpg" width="480" height="480" loading="lazy" alt="The drum on the end of Alpha's arm.">
+          <div>
+            <h3>Excavation</h3>
+            <p>The digging system: how the robot picks up material and unloads it.</p>
+            <p class="led">Led by Tyler</p>
+          </div>
+        </li>
+        <li class="row">
+          <img class="tile" src="subteam-structure.jpg" width="480" height="480" loading="lazy" alt="A 3D-printed joint connecting Alpha's aluminum frame.">
+          <div>
+            <h3>Structure</h3>
+            <p>The frame and the mounts that hold every other system in place.</p>
+            <p class="led">Led by Shane</p>
+          </div>
+        </li>
+        <li class="row">
+          <img class="tile" src="subteam-software.jpg" width="480" height="480" loading="lazy" alt="Wiring and a Raspberry Pi on Alpha's deck.">
+          <div>
+            <h3>Software</h3>
+            <p>The code that runs the robot, from motor control to computer vision on a Raspberry Pi.</p>
+            <p class="led">Led by Alise</p>
+          </div>
+        </li>
+        <li class="row">
+          <img class="tile" src="subteam-drive.jpg" width="480" height="480" loading="lazy" alt="One of Alpha's 3D-printed wheels.">
+          <div>
+            <h3>Drive</h3>
+            <p>Wheels, motors and drivetrain: getting the robot across loose ground.</p>
+            <p class="led">Led by Vatey</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== OFFICERS: edit roles and names here ===== -->
+  <section class="block">
+    <div class="wrap stack-lg">
+      <h2>Officers</h2>
+      <ul class="cols">
+        <li class="col officer">
+          <div class="col-head"><span class="chip c-gold" aria-hidden="true"></span><h3>President and project lead</h3></div>
+          <p class="big">Alise</p>
+        </li>
+        <li class="col officer">
+          <div class="col-head"><span class="chip c-teal" aria-hidden="true"></span><h3>Treasurer</h3></div>
+          <p class="big">Hanna Merrell</p>
+        </li>
+        <li class="col officer">
+          <div class="col-head"><span class="chip c-lime" aria-hidden="true"></span><h3>Outreach and media officer</h3></div>
+          <p class="big">Shane</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+</section>
+
+<!-- ======================================================================
+     CURRENT PROJECT: LUNABOTICS 2027
+     ====================================================================== -->
+<section class="view" id="lunabotics" data-title="Lunabotics 2027 | Ram Robotics">
+
+  <div class="wrap head">
+    <h1>Lunabotics 2027</h1>
+    <p class="sub">Our current project is a robot that can do construction work on the Moon, built for NASA's Lunabotics Challenge.</p>
+  </div>
+
+  <section class="block">
+    <div class="wrap two">
+      <div class="stack">
+        <h2>The challenge</h2>
+        <p class="prose">NASA's Lunabotics Challenge asks college teams to design, build and test a prototype construction robot for the Moon. Teams work the way NASA does: a project plan, design reviews and engineering reports come first, and then the robots run at Kennedy Space Center in Florida.</p>
+        <ul class="bullets">
+          <li><strong>Competition runs:</strong> May 24&ndash;27, 2027</li>
+          <li><strong>Where:</strong> Kennedy Space Center, Florida</li>
+          <li><strong>Our prototype:</strong> Alpha</li>
+          <li><strong>Our subteams:</strong> excavation, structure, software and drive. <a href="#team">Meet the leads</a></li>
+        </ul>
+        <p><a class="text-link" href="https://www.nasa.gov/learning-resources/lunabotics-challenge/">Lunabotics on nasa.gov</a></p>
+      </div>
+      <figure class="pic">
+        <div class="pic-frame">
+          <img src="alpha-drum-front.jpg" width="1400" height="1050" loading="lazy" alt="Front corner view of Alpha showing the arm, linear actuator and drum.">
+        </div>
+        <figcaption>Alpha in the shop.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===== ALPHA PHOTOS: copy a <li> to add a photo ===== -->
+  <section class="block">
+    <div class="wrap stack-lg">
+      <div class="stack">
+        <h2>Alpha, our prototype</h2>
+        <p class="prose">Alpha has an aluminum extrusion frame held together with 3D-printed joints, and it rides on four 3D-printed wheels with grousers for grip in loose soil. A linear actuator raises and lowers the arm at the front. A Raspberry Pi sits on the deck.</p>
+      </div>
+      <ul class="gallery">
+        <li><figure>
+          <a class="shot" href="alpha-drum-side.jpg" data-caption="Alpha with the drum arm fitted."><img src="alpha-drum-side.jpg" width="1400" height="1050" loading="lazy" alt="Side view of Alpha on a pallet, with a large drum on an arm at the front."></a>
+          <figcaption>Alpha with the drum arm fitted.</figcaption>
+        </figure></li>
+        <li><figure>
+          <a class="shot" href="alpha-drum-front.jpg" data-caption="The arm and drum from the front."><img src="alpha-drum-front.jpg" width="1400" height="1050" loading="lazy" alt="Front corner view of Alpha showing the arm, linear actuator and drum."></a>
+          <figcaption>The arm and drum from the front.</figcaption>
+        </figure></li>
+        <li><figure>
+          <a class="shot" href="alpha-electronics.jpg" data-caption="Wiring and electronics on the deck."><img src="alpha-electronics.jpg" width="1400" height="1050" loading="lazy" alt="Alpha without the arm, with wiring, a battery and a Raspberry Pi on its wooden deck."></a>
+          <figcaption>Wiring and electronics on the deck.</figcaption>
+        </figure></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== CAD IMAGES: copy a <li> to add an image ===== -->
+  <section class="block">
+    <div class="wrap stack-lg">
+      <div class="stack">
+        <h2>The design in CAD</h2>
+        <p class="prose">Our CAD model has a bucket wheel at the front for digging and a hopper that tips up to unload.</p>
+      </div>
+      <ul class="gallery gallery-cad">
+        <li><figure>
+          <a class="shot" href="cad-hopper-down.png" data-caption="Bucket wheel at the front, hopper lowered."><img src="cad-hopper-down.png" width="720" height="575" loading="lazy" alt="CAD view of the robot with a blue bucket wheel at the front and a grey hopper lowered inside the frame."></a>
+          <figcaption>Bucket wheel at the front, hopper lowered.</figcaption>
+        </figure></li>
+        <li><figure>
+          <a class="shot" href="cad-hopper-down-top.png" data-caption="The same layout from above."><img src="cad-hopper-down-top.png" width="766" height="646" loading="lazy" alt="CAD view from above showing the bucket wheel, its mount and the hopper."></a>
+          <figcaption>The same layout from above.</figcaption>
+        </figure></li>
+        <li><figure>
+          <a class="shot" href="cad-hopper-dump.png" data-caption="Hopper tipped up to unload."><img src="cad-hopper-dump.png" width="757" height="614" loading="lazy" alt="CAD view with the hopper tipped up at the back of the frame."></a>
+          <figcaption>Hopper tipped up to unload.</figcaption>
+        </figure></li>
+        <li><figure>
+          <a class="shot" href="cad-bucket-wheel.png" data-caption="The bucket wheel from the side."><img src="cad-bucket-wheel.png" width="731" height="588" loading="lazy" alt="CAD side view of the bucket wheel with the hopper raised behind it."></a>
+          <figcaption>The bucket wheel from the side.</figcaption>
+        </figure></li>
+        <li><figure>
+          <a class="shot" href="cad-underside.png" data-caption="Underside, with the four wheels and drivetrain."><img src="cad-underside.png" width="688" height="622" loading="lazy" alt="CAD view of the underside showing four grouser wheels and the drivetrain."></a>
+          <figcaption>Underside, with the four wheels and drivetrain.</figcaption>
+        </figure></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== CHALLENGE TIMELINE: dates from NASA. data-date is the day the item ends.
+       The page greys out past dates and marks the next one by itself. ===== -->
+  <section class="block">
+    <div class="wrap stack-lg">
+      <div class="stack">
+        <h2>Challenge timeline</h2>
+        <p class="small">Dates come from NASA and can change. <a href="https://www.nasa.gov/learning-resources/lunabotics-challenge/">Check the official timeline</a>.</p>
+      </div>
+      <ol class="timeline">
+        <li data-date="2026-09-17"><time datetime="2026-09-17">Sep 17, 2026</time><span>NASA releases the challenge guidebook</span></li>
+        <li data-date="2026-10-13"><time datetime="2026-10-13">Oct 13, 2026</time><span>Project management plan due</span></li>
+        <li data-date="2026-11-20"><time datetime="2026-11-20">Nov 20, 2026</time><span>Preliminary Design Review report due</span></li>
+        <li data-date="2026-12-14"><time datetime="2026-12-14">Dec 14, 2026</time><span>NASA announces team selections</span></li>
+        <li data-date="2027-01-15"><time datetime="2027-01-15">Jan 15, 2027</time><span>Team registration due</span></li>
+        <li data-date="2027-04-08"><time datetime="2027-04-08">Apr 8, 2027</time><span>Systems engineering paper due</span></li>
+        <li data-date="2027-04-29"><time datetime="2027-04-29">Apr 29, 2027</time><span>Robot data report and proof-of-life review due</span></li>
+        <li data-date="2027-05-21"><time datetime="2027-05-20">May 20&ndash;21, 2027</time><span>Practice runs at Kennedy Space Center</span></li>
+        <li data-date="2027-05-27"><time datetime="2027-05-24">May 24&ndash;27, 2027</time><span>Construction runs at Kennedy Space Center</span></li>
+      </ol>
+    </div>
+  </section>
+
+</section>
+
+<!-- ======================================================================
+     PAST PROJECTS (newest first). Copy a whole <li> to add one.
+     ====================================================================== -->
+<section class="view" id="past-projects" data-title="Past projects | Ram Robotics">
+
+  <div class="wrap head">
+    <h1>Past projects</h1>
+    <p class="sub">What we've built since the club started in spring 2025.</p>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <ol class="history">
+        <li class="row">
+          <span class="tile c-gold">Spring 2026</span>
+          <div class="what">
+            <h2>Marble Sorter</h2>
+            <p>A car that drives, collects marbles and sorts them on board.</p>
+          </div>
+        </li>
+        <li class="row">
+          <span class="tile c-teal">2025 to 2026</span>
+          <div class="what">
+            <h2>RC car races</h2>
+            <p>The club split into teams and raced RC cars against each other.</p>
+          </div>
+        </li>
+        <li class="row">
+          <span class="tile c-lime">Spring 2025</span>
+          <div class="what">
+            <h2>SUAS</h2>
+            <p>Our first project, in the semester Ram Robotics started. SUAS is the Student Unmanned Aerial Systems competition, where student teams build and fly autonomous aircraft.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+</section>
+
+<!-- ======================================================================
+     SPONSOR US
+     ====================================================================== -->
+<section class="view" id="sponsor" data-title="Sponsor us | Ram Robotics">
+
+  <div class="wrap head">
+    <h1>Sponsor us</h1>
+    <p class="sub">We don't have sponsors yet. You could be the first.</p>
+  </div>
+
+  <section class="block">
+    <div class="wrap two">
+      <div class="stack">
+        <h2>What your support does</h2>
+        <p class="prose">Parts, materials and tools are what turn our CAD into a working robot. If your company, lab or department wants to back a student team building for NASA's Lunabotics Challenge, we'd like to hear from you.</p>
+        <p class="prose">Want to see what we're working on first? <a href="#lunabotics">Take a look at this year's robot</a>.</p>
+      </div>
+      <div class="panel">
+        <div class="chips" aria-hidden="true"><span class="c-gold"></span><span class="c-teal"></span><span class="c-lime"></span><span class="c-orange"></span><span class="c-khaki"></span></div>
+        <h2>Get in touch</h2>
+        <p>Email us and we'll work out the details together.</p>
+        <p><a class="btn" href="mailto:ramrobotics.colostate@gmail.com?subject=Sponsoring%20Ram%20Robotics">Email Ram Robotics</a></p>
+        <p class="addr">ramrobotics.colostate<wbr>@gmail.com</p>
+      </div>
+    </div>
+  </section>
+
+</section>
+
+</main>
+
+<!-- Shown at the bottom of every tab -->
+<section class="cta" aria-labelledby="cta-h">
+  <div class="wrap">
+    <div class="cta-row">
+      <img class="qr" src="qr-instagram.png" width="370" height="370" loading="lazy" alt="QR code that opens the Ram Robotics Instagram page.">
+      <div class="cta-text">
+        <h2 id="cta-h">Come build with us</h2>
+        <p class="prose">Show up to any meeting, or say hi first. Scan the code to follow the build on Instagram.</p>
+        <div class="actions">
+          <a class="btn" data-teams href="mailto:ramrobotics.colostate@gmail.com?subject=Teams%20chat%20invite">Email us for the Teams invite</a>
+          <a class="text-link" href="https://www.instagram.com/ramroboticsclub/">@ramroboticsclub on Instagram</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <div class="foot-id">
+      <img src="logo.png" alt="" width="56" height="56" loading="lazy">
+      <p><strong>Ram Robotics</strong> is a student organization in the Walter Scott, Jr. College of Engineering at Colorado State University.</p>
+    </div>
+    <ul class="foot-links">
+      <li><a href="mailto:ramrobotics.colostate@gmail.com">ramrobotics.colostate@gmail.com</a></li>
+      <li><a href="https://www.instagram.com/ramroboticsclub/">Instagram</a></li>
+    </ul>
+    <img class="foot-college" src="csu-engineering.png" width="532" height="101" loading="lazy" alt="Walter Scott, Jr. College of Engineering, Colorado State University">
+  </div>
+</footer>
+
+</div><!-- /.page -->
+
+<dialog id="lightbox" aria-label="Photo viewer">
+  <div class="lb-inner">
+    <img id="lb-img" src="" alt="">
+    <div class="lb-bar">
+      <p id="lb-cap"></p>
+      <button type="button" id="lb-close">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* =========================================================================
+   TEAMS LINK
+   Paste the Microsoft Teams invite link between the quotes. Every Teams
+   button on the site then becomes "Join the Teams chat" and opens that link.
+   Leave it empty and the buttons ask visitors to email for the invite.
+   ========================================================================= */
+var TEAMS_LINK = "";
+
+(function () {
+  "use strict";
+
+  /* ---- Teams link ---- */
+  if (TEAMS_LINK) {
+    document.querySelectorAll("[data-teams]").forEach(function (a) {
+      a.href = TEAMS_LINK;
+      if (a.dataset.teamsLabel) {
+        a.innerHTML = a.dataset.teamsLabel + " <span>Opens Microsoft Teams</span>";
+      } else {
+        a.textContent = "Join the Teams chat";
+      }
+    });
+  }
+
+  /* ---- Tabs: one page, the #name in the address picks the tab ---- */
+  var views = Array.prototype.slice.call(document.querySelectorAll(".view"));
+  var tabLinks = Array.prototype.slice.call(document.querySelectorAll(".tabs a"));
+
+  function show(hash) {
+    var id = (hash || "").replace("#", "") || "home";
+    var target = document.getElementById(id);
+    var view = target ? target.closest(".view") : null;
+    if (!view) { view = document.getElementById("home"); target = view; }
+    views.forEach(function (v) { v.hidden = v !== view; });
+    tabLinks.forEach(function (a) {
+      if (a.getAttribute("href") === "#" + view.id) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    document.title = view.dataset.title || document.title;
+    if (target === view) window.scrollTo(0, 0);
+    else target.scrollIntoView();
+  }
+  window.addEventListener("hashchange", function () { show(location.hash); });
+  show(location.hash);
+
+  /* ---- "Next up" and the timeline update themselves ----
+     Both are worked out from the clock, in Fort Collins time, when the page
+     opens and again every minute. Nothing here needs editing week to week. */
+  function fortCollinsNow(date) {
+    var parts = {};
+    new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(date).forEach(function (p) { parts[p.type] = p.value; });
+    return {
+      dow: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.weekday),
+      mins: (parseInt(parts.hour, 10) % 24) * 60 + parseInt(parts.minute, 10),
+      ymd: parts.year + "-" + parts.month + "-" + parts.day
+    };
+  }
+  function toMins(hhmm) { var p = hhmm.split(":"); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
+  function pickSlot(slots, now) {
+    var WEEK = 7 * 1440, t = now.dow * 1440 + now.mins, best = null;
+    for (var i = 0; i < slots.length; i++) {
+      var a = slots[i].day * 1440 + slots[i].start, b = slots[i].day * 1440 + slots[i].end;
+      if (t >= a && t < b) return { index: i, live: true };
+      var wait = (a - t + WEEK) % WEEK;
+      if (best === null || wait < best.wait) best = { index: i, live: false, wait: wait };
+    }
+    return best;
+  }
+  function refreshLabels() {
+    try {
+      var now = fortCollinsNow(new Date());
+      document.querySelectorAll(".tag[data-auto]").forEach(function (t) { t.remove(); });
+
+      var slotEls = Array.prototype.slice.call(document.querySelectorAll(".slot[data-day]"));
+      var slots = slotEls.map(function (el) { return { day: parseInt(el.dataset.day, 10), start: toMins(el.dataset.start), end: toMins(el.dataset.end) }; });
+      var pick = slots.length ? pickSlot(slots, now) : null;
+      if (pick) {
+        var tag = document.createElement("span");
+        tag.className = "tag";
+        tag.setAttribute("data-auto", "");
+        tag.textContent = pick.live ? "Happening now" : "Next up";
+        slotEls[pick.index].querySelector(".col-head").appendChild(tag);
+      }
+
+      var foundNext = false;
+      document.querySelectorAll(".timeline li[data-date]").forEach(function (li) {
+        li.classList.remove("done", "next");
+        if (li.dataset.date < now.ymd) { li.classList.add("done"); return; }
+        if (!foundNext) {
+          foundNext = true;
+          li.classList.add("next");
+          var t = document.createElement("span");
+          t.className = "tag";
+          t.setAttribute("data-auto", "");
+          t.textContent = "Next";
+          li.querySelector("time").appendChild(t);
+        }
+      });
+    } catch (e) { /* the schedule still reads fine without the labels */ }
+  }
+  refreshLabels();
+  setInterval(refreshLabels, 60000);
+
+  /* ---- Photo viewer ---- */
+  var dlg = document.getElementById("lightbox");
+  var lbImg = document.getElementById("lb-img");
+  var lbCap = document.getElementById("lb-cap");
+  if (dlg && typeof dlg.showModal === "function") {
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest("a.shot") : null;
+      if (!a) return;
+      e.preventDefault();
+      var thumb = a.querySelector("img");
+      lbImg.src = a.getAttribute("href");
+      lbImg.alt = thumb ? thumb.alt : "";
+      lbCap.textContent = a.dataset.caption || "";
+      dlg.showModal();
+    });
+    document.getElementById("lb-close").addEventListener("click", function () { dlg.close(); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+  }
+})();
+</script>
+</body>
+</html>
