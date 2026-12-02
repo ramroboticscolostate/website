@@ -166,6 +166,17 @@ img.tile { object-fit: cover; padding: 0; }
 .history .what { display: flex; flex-direction: column; gap: 10px; }
 .history .what p { max-width: 60ch; }
 
+/* Events: date tile, then what, when and where */
+.tile .mon { display: block; font-size: 1rem; font-weight: 600; }
+.tile .day { display: block; font-size: 2.4rem; font-weight: 700; line-height: 1.05; }
+.tile .day.range { font-size: 1.45rem; line-height: 1.3; }
+.events .what { gap: 4px; }
+.events h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 1.4rem; }
+.events .meta { color: var(--muted); }
+.events .note { margin-top: 4px; }
+.tag-line { background: none; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); }
+.events-past .tile { background: var(--raise); color: var(--muted); }
+
 /* Lunabotics */
 .bullets { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .bullets li { position: relative; padding-left: 26px; }
@@ -238,6 +249,9 @@ dialog#lightbox::backdrop { background: rgba(2, 12, 6, 0.94); }
   .gallery { grid-template-columns: minmax(0, 1fr); }
   .timeline li { grid-template-columns: minmax(0, 1fr); }
   .tile { width: 96px; height: 96px; font-size: 0.95rem; }
+  .tile .day { font-size: 1.9rem; }
+  .tile .day.range { font-size: 1.1rem; }
+  .events h3 { font-size: 1.2rem; }
   .history .row { gap: 18px; }
   .cta-row { grid-template-columns: minmax(0, 1fr); }
   .cta .qr { width: 112px; height: 112px; }
@@ -264,7 +278,8 @@ dialog#lightbox::backdrop { background: rgba(2, 12, 6, 0.94); }
         <li><a href="#home">Home</a></li>
         <li><a href="#team">Team</a></li>
         <li><a href="#lunabotics">Lunabotics<span class="wide"> 2027</span></a></li>
-        <li><a href="#past-projects">Past projects</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#past-projects">Past<span class="wide"> projects</span></a></li>
         <li><a href="#sponsor">Sponsor<span class="wide"> us</span></a></li>
       </ul>
     </nav>
@@ -565,6 +580,44 @@ dialog#lightbox::backdrop { background: rgba(2, 12, 6, 0.94); }
 </section>
 
 <!-- ======================================================================
+     EVENTS
+     This list fills itself in from EVENTS near the bottom of this file.
+     To add an event, add one line there. Nothing here needs editing.
+     ====================================================================== -->
+<section class="view" id="events" data-title="Events | Ram Robotics">
+
+  <div class="wrap head">
+    <h1>Events</h1>
+    <p class="sub">What's coming up for the club, beyond our weekly meetings.</p>
+  </div>
+
+  <section class="block">
+    <div class="wrap stack-lg">
+      <h2>Coming up</h2>
+      <ol class="history events" id="events-upcoming"></ol>
+      <p id="events-none" hidden>Nothing on the calendar right now. Follow <a href="https://www.instagram.com/ramroboticsclub/">@ramroboticsclub on Instagram</a> for announcements.</p>
+      <noscript><p>This list needs JavaScript turned on. Follow @ramroboticsclub on Instagram for announcements.</p></noscript>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap stack">
+      <h2>Every week</h2>
+      <p class="prose">We meet on Monday, Wednesday and Saturday. Come to any session.</p>
+      <p><a class="btn" href="#meetings">See meeting times</a></p>
+    </div>
+  </section>
+
+  <section class="block" id="events-past-block" hidden>
+    <div class="wrap stack-lg">
+      <h2>Past events</h2>
+      <ol class="history events events-past" id="events-past"></ol>
+    </div>
+  </section>
+
+</section>
+
+<!-- ======================================================================
      PAST PROJECTS (newest first). Copy a whole <li> to add one.
      ====================================================================== -->
 <section class="view" id="past-projects" data-title="Past projects | Ram Robotics">
@@ -687,6 +740,26 @@ dialog#lightbox::backdrop { background: rgba(2, 12, 6, 0.94); }
    ========================================================================= */
 var TEAMS_LINK = "";
 
+/* =========================================================================
+   EVENTS
+   One line per event. Add a line and you're done: the page sorts events by
+   date, shows the upcoming ones, and moves each one down to "Past events" by
+   itself once its date has passed. You never have to delete or reorder.
+
+     date   "YYYY-MM-DD"            required
+     title  the name of the event   required
+     end    "YYYY-MM-DD"            only for events longer than one day
+     time, place, note              optional
+
+   Copy this line between the [ and ] below and change the details:
+     { date: "2027-01-25", time: "6:00 pm", title: "Spring kickoff", place: "Engineering B101", note: "New members welcome." },
+
+   Lunabotics dates show up on the Events tab on their own. They come from
+   the CHALLENGE TIMELINE list, so they only need changing in that one place.
+   ========================================================================= */
+var EVENTS = [
+];
+
 (function () {
   "use strict";
 
@@ -747,6 +820,61 @@ var TEAMS_LINK = "";
     }
     return best;
   }
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var TILE_COLORS = ["c-gold", "c-teal", "c-lime", "c-orange"];
+  var YMD = /^\d{4}-\d{2}-\d{2}$/;
+  function utcDate(ymd) { var p = ymd.split("-"); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+  function fmt(ymd, opts) { opts.timeZone = "UTC"; return new Intl.DateTimeFormat("en-US", opts).format(utcDate(ymd)); }
+  function eventEnd(ev) { return ev.end && YMD.test(ev.end) && ev.end > ev.date ? ev.end : ev.date; }
+  function eventDateText(ev) {
+    var end = eventEnd(ev);
+    if (end === ev.date) return fmt(ev.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+    return fmt(ev.date, { month: "long", day: "numeric" }) + " to " + fmt(end, { month: "long", day: "numeric", year: "numeric" });
+  }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+  function eventRow(ev, i, today) {
+    var start = utcDate(ev.date), end = eventEnd(ev), endDate = utcDate(end);
+    var sameMonth = start.getUTCMonth() === endDate.getUTCMonth() && start.getUTCFullYear() === endDate.getUTCFullYear();
+    var row = el("li", "row");
+    var tile = el("div", "tile " + TILE_COLORS[i % TILE_COLORS.length]);
+    var inner = el("div");
+    inner.appendChild(el("span", "mon", MONTHS[start.getUTCMonth()]));
+    if (end !== ev.date && sameMonth) inner.appendChild(el("span", "day range", start.getUTCDate() + "\u2013" + endDate.getUTCDate()));
+    else inner.appendChild(el("span", "day", String(start.getUTCDate())));
+    tile.appendChild(inner);
+    row.appendChild(tile);
+
+    var what = el("div", "what");
+    var h = el("h3", "", ev.title);
+    if (ev.date <= today && today <= end) h.appendChild(el("span", "tag", "Today"));
+    if (ev.label) h.appendChild(el("span", "tag tag-line", ev.label));
+    what.appendChild(h);
+    what.appendChild(el("p", "meta", eventDateText(ev) + (ev.time ? ", " + ev.time : "")));
+    if (ev.place) what.appendChild(el("p", "meta", ev.place));
+    if (ev.note) what.appendChild(el("p", "note", ev.note));
+    row.appendChild(what);
+    return row;
+  }
+  function lunaboticsDates() {
+    return Array.prototype.map.call(document.querySelectorAll(".timeline li[data-date]"), function (li) {
+      var t = li.querySelector("time"), title = li.querySelector("span:not(.tag)");
+      return { date: t.getAttribute("datetime"), end: li.dataset.date, title: title ? title.textContent : "", label: "Lunabotics" };
+    });
+  }
+  function renderEvents(today) {
+    var up = document.getElementById("events-upcoming"), past = document.getElementById("events-past");
+    if (!up || !past) return;
+    var mine = (typeof EVENTS !== "undefined" && EVENTS ? EVENTS : []).filter(function (e) { return e && e.title && YMD.test(e.date || ""); });
+    var byDate = function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; };
+    var upcoming = mine.concat(lunaboticsDates()).filter(function (e) { return eventEnd(e) >= today; }).sort(byDate);
+    var done = mine.filter(function (e) { return eventEnd(e) < today; }).sort(byDate).reverse().slice(0, 8);
+    up.textContent = ""; past.textContent = "";
+    upcoming.forEach(function (e, i) { up.appendChild(eventRow(e, i, today)); });
+    done.forEach(function (e, i) { past.appendChild(eventRow(e, i, today)); });
+    document.getElementById("events-none").hidden = upcoming.length > 0;
+    document.getElementById("events-past-block").hidden = done.length === 0;
+  }
+
   function refreshLabels() {
     try {
       var now = fortCollinsNow(new Date());
@@ -777,6 +905,8 @@ var TEAMS_LINK = "";
           li.querySelector("time").appendChild(t);
         }
       });
+
+      renderEvents(now.ymd);
     } catch (e) { /* the schedule still reads fine without the labels */ }
   }
   refreshLabels();
