@@ -580,23 +580,96 @@ dialog#lightbox::backdrop { background: rgba(2, 12, 6, 0.94); }
 </section>
 
 <!-- ======================================================================
-     EVENTS
-     This list fills itself in from EVENTS near the bottom of this file.
-     To add an event, add one line there. Nothing here needs editing.
+     EVENTS  (this whole block is self-contained)
+
+     HOW TO USE: in your index.html, find the old EVENTS comment box. Select
+     from there down to the line just above the PAST PROJECTS comment box
+     (that is the whole old Events section), delete it, and paste this whole
+     block in its place. Nothing else in the file needs to change.
+
+     TO ADD AN EVENT LATER: scroll down inside this block to CLUB_EVENTS and
+     add one line. The page does the rest: it shows the event under
+     "Coming up", fills in the day on the calendar, and moves it to
+     "Past events" (and turns the calendar day grey) once the date has passed.
      ====================================================================== -->
 <section class="view" id="events" data-title="Events | Ram Robotics">
 
+  <style>
+    #events .events:empty { display: none; }
+    #events .event-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; max-width: 620px; }
+    #events .event-photos a:first-child { grid-column: 1 / -1; }
+    #events .cal { max-width: 760px; display: flex; flex-direction: column; gap: 16px; }
+    #events .cal-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    #events .cal-bar h3 { font-size: 1.5rem; }
+    #events .cal-nav { display: flex; gap: 8px; }
+    #events .cal button { font: inherit; font-weight: 600; font-size: 0.95rem; padding: 9px 16px; border: 0; cursor: pointer; background: var(--raise); color: var(--text); }
+    #events .cal button:hover { background: var(--gold); color: var(--bg); }
+    #events .cal-grid { width: calc(100% + 8px); margin: 0 -4px; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+    #events .cal-grid th { padding: 4px 0 4px 8px; text-align: left; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    #events .cal-grid td { height: 74px; padding: 6px 8px; vertical-align: top; overflow: hidden; background: var(--raise); font-weight: 600; font-variant-numeric: tabular-nums; }
+    #events .cal-grid td.blank { background: none; }
+    #events .cal-grid td.ev-up { background: var(--gold); color: var(--bg); }      /* day with an upcoming event */
+    #events .cal-grid td.ev-past { background: #8E9C92; color: var(--bg); }        /* day with a past event (grey) */
+    #events .cal-grid td.today { box-shadow: inset 0 0 0 3px var(--teal-hi); }
+    #events .cal-grid .ev-name { display: block; margin-top: 2px; font-size: 0.72rem; line-height: 1.25; }
+    #events .cal-key { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.9rem; color: var(--muted); }
+    #events .cal-key span { display: inline-flex; align-items: center; gap: 8px; }
+    #events .cal-key i { display: inline-block; width: 16px; height: 16px; }
+    #events .cal-key .k-up { background: var(--gold); }
+    #events .cal-key .k-past { background: #8E9C92; }
+    #events .cal-key .k-today { box-shadow: inset 0 0 0 3px var(--teal-hi); }
+    #events .cal-list { display: flex; flex-direction: column; gap: 6px; }
+    #events .cal-list strong { font-weight: 600; margin-right: 10px; }
+    @media (max-width: 600px) {
+      #events .cal-grid td { height: 46px; padding: 4px 5px; font-size: 0.9rem; }
+      #events .cal-grid th { padding-left: 5px; }
+      #events .cal-grid .ev-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      #events .cal button { padding: 8px 12px; }
+    }
+  </style>
+
   <div class="wrap head">
     <h1>Events</h1>
-    <p class="sub">What's coming up for the club, beyond our weekly meetings.</p>
+    <p class="sub">What's coming up for the club, beyond our weekly meetings. This includes fun time outside of robot making!</p>
   </div>
 
   <section class="block">
     <div class="wrap stack-lg">
       <h2>Coming up</h2>
-      <ol class="history events" id="events-upcoming"></ol>
-      <p id="events-none" hidden>Nothing on the calendar right now. Follow <a href="https://www.instagram.com/ramroboticsclub/">@ramroboticsclub on Instagram</a> for announcements.</p>
+      <ol class="history events" id="club-events-upcoming"></ol>
+      <p id="club-events-none" hidden>Nothing coming up right now. We're planning more, so follow <a href="https://www.instagram.com/ramroboticsclub/">@ramroboticsclub on Instagram</a> for announcements.</p>
       <noscript><p>This list needs JavaScript turned on. Follow @ramroboticsclub on Instagram for announcements.</p></noscript>
+    </div>
+  </section>
+
+  <section class="block" id="club-cal-block" hidden>
+    <div class="wrap stack-lg">
+      <h2>Calendar</h2>
+      <div class="cal">
+        <div class="cal-bar">
+          <h3 id="club-cal-title" aria-live="polite"></h3>
+          <div class="cal-nav">
+            <button type="button" id="club-cal-today" hidden>This month</button>
+            <button type="button" id="club-cal-prev">Previous</button>
+            <button type="button" id="club-cal-next">Next</button>
+          </div>
+        </div>
+        <table class="cal-grid" aria-labelledby="club-cal-title">
+          <thead>
+            <tr><th scope="col">Sun</th><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th></tr>
+          </thead>
+          <tbody id="club-cal-body"></tbody>
+        </table>
+        <p class="cal-key"><span><i class="k-up"></i>Upcoming event</span><span><i class="k-past"></i>Past event</span><span><i class="k-today"></i>Today</span></p>
+        <ul class="cal-list" id="club-cal-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="club-events-past-block" hidden>
+    <div class="wrap stack-lg">
+      <h2>Past events</h2>
+      <ol class="history events events-past" id="club-events-past"></ol>
     </div>
   </section>
 
@@ -608,12 +681,184 @@ dialog#lightbox::backdrop { background: rgba(2, 12, 6, 0.94); }
     </div>
   </section>
 
-  <section class="block" id="events-past-block" hidden>
-    <div class="wrap stack-lg">
-      <h2>Past events</h2>
-      <ol class="history events events-past" id="events-past"></ol>
-    </div>
-  </section>
+  <script>
+  /* =========================================================================
+     CLUB_EVENTS: one block per event.
+
+       date    "YYYY-MM-DD"            required
+       title   the name of the event   required
+       end     "YYYY-MM-DD"            only for events longer than one day
+       time, place, note               optional
+       photos  ["file1.jpg", "file2.jpg"]   optional. Upload the files next
+                                            to index.html. The first is shown large.
+
+     Copy this line in between the [ and ] and change the details:
+       { date: "2027-01-25", time: "6:00 pm", title: "Spring kickoff", place: "Engineering B101", note: "New members welcome." },
+     ========================================================================= */
+  var CLUB_EVENTS = [
+    {
+      date: "2026-10-17",
+      title: "Pumpkin patch trip",
+      place: "Bartels Farm",
+      note: "A club trip to pick pumpkins.",
+      photos: [
+        { file: "pumpkin-patch-1.jpg", alt: "Nine club members standing together at the pumpkin patch, some holding pumpkins." },
+        { file: "pumpkin-patch-2.jpg", alt: "Club members looking out of the windows of a painted school bus cut-out that reads Bartels Farm 2026." },
+        { file: "pumpkin-patch-3.jpg", alt: "Club members loading pumpkins into a wagon in the field." }
+      ]
+    },
+  ];
+
+  /* Everything below runs the list and the calendar. No need to edit it. */
+  (function () {
+    "use strict";
+    var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var COLORS = ["c-gold", "c-teal", "c-lime", "c-orange"];
+    var YMD = /^\d{4}-\d{2}-\d{2}$/;
+    function $(id) { return document.getElementById(id); }
+    function pad2(n) { return (n < 10 ? "0" : "") + n; }
+    function utc(ymd) { var p = ymd.split("-"); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+    function fmt(ymd, opts) { opts.timeZone = "UTC"; return new Intl.DateTimeFormat("en-US", opts).format(utc(ymd)); }
+    function endOf(ev) { return ev.end && YMD.test(ev.end) && ev.end > ev.date ? ev.end : ev.date; }
+    function byDate(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+
+    /* today's date in Fort Collins, as "YYYY-MM-DD" */
+    function todayYMD() {
+      try {
+        var parts = {};
+        new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", year: "numeric", month: "2-digit", day: "2-digit" })
+          .formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+        return parts.year + "-" + parts.month + "-" + parts.day;
+      } catch (e) {
+        var d = new Date();
+        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+      }
+    }
+
+    function dateText(ev) {
+      var end = endOf(ev);
+      if (end === ev.date) return fmt(ev.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+      return fmt(ev.date, { month: "long", day: "numeric" }) + " to " + fmt(end, { month: "long", day: "numeric", year: "numeric" });
+    }
+
+    function eventRow(ev, i, today) {
+      var start = utc(ev.date), end = endOf(ev), endDate = utc(end);
+      var sameMonth = start.getUTCMonth() === endDate.getUTCMonth() && start.getUTCFullYear() === endDate.getUTCFullYear();
+      var row = el("li", "row");
+      var tile = el("div", "tile " + COLORS[i % COLORS.length]);
+      var inner = el("div");
+      inner.appendChild(el("span", "mon", MONTHS[start.getUTCMonth()]));
+      if (end !== ev.date && sameMonth) inner.appendChild(el("span", "day range", start.getUTCDate() + "–" + endDate.getUTCDate()));
+      else inner.appendChild(el("span", "day", String(start.getUTCDate())));
+      tile.appendChild(inner);
+      row.appendChild(tile);
+
+      var what = el("div", "what");
+      var h = el("h3", "", ev.title);
+      if (ev.date <= today && today <= end) h.appendChild(el("span", "tag", "Today"));
+      what.appendChild(h);
+      what.appendChild(el("p", "meta", dateText(ev) + (ev.time ? ", " + ev.time : "")));
+      if (ev.place) what.appendChild(el("p", "meta", ev.place));
+      if (ev.note) what.appendChild(el("p", "note", ev.note));
+      if (ev.photos && ev.photos.length) {
+        var grid = el("div", "event-photos");
+        ev.photos.forEach(function (ph) {
+          var file = typeof ph === "string" ? ph : (ph && ph.file);
+          if (!file) return;
+          var link = el("a", "shot");
+          link.href = file;
+          link.setAttribute("data-caption", ev.title + ", " + fmt(ev.date, { month: "long", day: "numeric", year: "numeric" }));
+          var img = document.createElement("img");
+          img.src = file; img.loading = "lazy";
+          img.alt = (ph && ph.alt) ? ph.alt : "Photo from " + ev.title;
+          link.appendChild(img);
+          grid.appendChild(link);
+        });
+        what.appendChild(grid);
+      }
+      row.appendChild(what);
+      return row;
+    }
+
+    var month = null, today = "", events = [];
+
+    function drawCalendar() {
+      var body = $("club-cal-body"), list = $("club-cal-list");
+      if (!body || !list || !today) return;
+      var ty = +today.slice(0, 4), tm = +today.slice(5, 7) - 1;
+      if (!month) month = { y: ty, m: tm };
+      var y = month.y, m = month.m, key = y + "-" + pad2(m + 1);
+      var lead = new Date(Date.UTC(y, m, 1)).getUTCDay();
+      var days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      $("club-cal-title").textContent = fmt(key + "-01", { month: "long", year: "numeric" });
+      $("club-cal-today").hidden = (y === ty && m === tm);
+      body.textContent = ""; list.textContent = "";
+
+      var tr = document.createElement("tr"), cells = 0, d;
+      for (d = 0; d < lead; d++) { tr.appendChild(el("td", "blank")); cells++; }
+      for (d = 1; d <= days; d++) {
+        var ymd = key + "-" + pad2(d);
+        var names = events.filter(function (e) { return e.date <= ymd && ymd <= endOf(e); }).map(function (e) { return e.title; }).join(", ");
+        var td = el("td", "", String(d));
+        if (ymd === today) td.classList.add("today");
+        if (names) {
+          td.classList.add(ymd < today ? "ev-past" : "ev-up");
+          td.appendChild(el("span", "ev-name", names));
+          td.title = names;
+        }
+        tr.appendChild(td); cells++;
+        if (cells % 7 === 0) { body.appendChild(tr); tr = document.createElement("tr"); }
+      }
+      if (cells % 7 !== 0) {
+        while (cells % 7 !== 0) { tr.appendChild(el("td", "blank")); cells++; }
+        body.appendChild(tr);
+      }
+
+      var inMonth = events.filter(function (e) { return e.date.slice(0, 7) <= key && key <= endOf(e).slice(0, 7); }).sort(byDate);
+      inMonth.forEach(function (e) {
+        var end = endOf(e), li = el("li");
+        var when = fmt(e.date, { month: "short", day: "numeric" });
+        if (end !== e.date) when += " to " + fmt(end, { month: "short", day: "numeric" });
+        li.appendChild(el("strong", "", when));
+        li.appendChild(document.createTextNode(e.title));
+        list.appendChild(li);
+      });
+      if (!inMonth.length) list.appendChild(el("li", "small", "No events this month."));
+    }
+
+    function shiftMonth(n) {
+      if (!month) return;
+      var d = new Date(Date.UTC(month.y, month.m + n, 1));
+      month = { y: d.getUTCFullYear(), m: d.getUTCMonth() };
+      drawCalendar();
+    }
+
+    function draw() {
+      var up = $("club-events-upcoming"), past = $("club-events-past");
+      if (!up || !past) return;
+      today = todayYMD();
+      events = (CLUB_EVENTS || []).filter(function (e) { return e && e.title && YMD.test(e.date || ""); });
+      var upcoming = events.filter(function (e) { return endOf(e) >= today; }).sort(byDate);
+      var done = events.filter(function (e) { return endOf(e) < today; }).sort(byDate).reverse();
+      up.textContent = ""; past.textContent = "";
+      upcoming.forEach(function (e, i) { up.appendChild(eventRow(e, i, today)); });
+      done.forEach(function (e, i) { past.appendChild(eventRow(e, i, today)); });
+      $("club-events-none").hidden = upcoming.length > 0;
+      $("club-events-past-block").hidden = done.length === 0;
+      $("club-cal-block").hidden = false;
+      drawCalendar();
+    }
+
+    $("club-cal-prev").addEventListener("click", function () { shiftMonth(-1); });
+    $("club-cal-next").addEventListener("click", function () { shiftMonth(1); });
+    $("club-cal-today").addEventListener("click", function () { month = null; drawCalendar(); });
+
+    draw();
+    /* redraw when the date changes, so events retire on their own */
+    setInterval(function () { if (todayYMD() !== today) draw(); }, 60000);
+  })();
+  </script>
 
 </section>
 
